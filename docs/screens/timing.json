@@ -1,0 +1,104 @@
+{
+  "lookout": {
+    "story": 17.6
+  },
+  "departure": {
+    "story": 25.6
+  },
+  "sweep": {
+    "story": 52.4
+  },
+  "path": {
+    "story": 70
+  },
+  "arch": {
+    "story": 96
+  },
+  "shadow": {
+    "story": 101.5
+  },
+  "chain": {
+    "story": 200
+  },
+  "battle": {
+    "story": 244
+  },
+  "deluge": {
+    "story": 269.3
+  },
+  "engine": {
+    "story": 396
+  },
+  "wreck": {
+    "story": 491.82
+  },
+  "ascent": {
+    "story": 537
+  },
+  "sunrise": {
+    "story": 557
+  },
+  "breath": {
+    "story": 574
+  },
+  "terns": {
+    "story": 583.8
+  },
+  "whale": {
+    "story": 599
+  },
+  "lid": {
+    "story": 603
+  },
+  "passage": {
+    "story": 617
+  },
+  "reunion": {
+    "story": 643
+  },
+  "farewell": {
+    "story": 748
+  },
+  "memory": {
+    "story": 960
+  },
+  "ice": {
+    "story": 1036
+  },
+  "hail": {
+    "story": 1185
+  },
+  "tide": {
+    "story": 1280
+  },
+  "trench": {
+    "story": 1325
+  },
+  "current": {
+    "story": 1444
+  },
+  "magma": {
+    "story": 1596
+  },
+  "ash": {
+    "story": 1745
+  },
+  "zenith": {
+    "story": 1845
+  },
+  "eclipse": {
+    "story": 1990
+  },
+  "stars": {
+    "story": 2035
+  },
+  "home": {
+    "story": 2051
+  },
+  "ending": {
+    "story": 2086
+  },
+  "ledger": {
+    "story": 67
+  }
+}
