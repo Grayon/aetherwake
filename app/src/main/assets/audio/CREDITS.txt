@@ -1,0 +1,18 @@
+Aetherwake / 逐鲸
+
+Binaural filters
+Bill Gardner and Keith Martin, HRTF Measurements of a KEMAR Dummy-Head
+Microphone, MIT Media Lab, 1994.
+Copyright 1994 by the MIT Media Laboratory.
+https://sound.media.mit.edu/resources/KEMAR.html
+
+flight.awhr was derived from the diffuse-field-equalized measurements.
+The game uses a resampled, mirrored minimum-phase filter table with
+interaural delays and a low-frequency correction. See tools/music/headphones.py.
+
+Instrument samples
+Versilian Studios Chamber Orchestra 2, Community Edition. CC0 1.0.
+https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+
+The score, flight sound design, launches, debris and hull collapse were
+created for Aetherwake. No sound was extracted from the reference video.
