@@ -29,11 +29,11 @@
 
 ## 02　视觉与宣传物料
 
-- [x] **应用图标**　`app.icon` 接受 **1024 × 1024 JPEG 或 PNG，最多 4 MB**。本次为 [icon.png](assets/icon.png)。另备 [方形海报](assets/poster_square.png) 与两张图标分层图，均为 1024 × 1024，未额外添加商店字段。
+- [x] **应用图标**　[方形图标](assets/icon.png)与应用的标准图标使用同一份 1024 × 1024 PNG。圆形入口与 PICO 图标共用[云海、巨鲲、骑手三张图层](assets/icon_layers/)，[方形海报](assets/poster_square.png)另存。提交前核对当前工作流的上传格式，若要求 JPEG，从应用的方形图标另存经授权的送审副本。
 - [x] **横版封面**　[landscape.png](assets/landscape.png) 为 2560 × 1440，符合 JPEG 或 PNG、最多 5 MB 的要求。
 - [x] **详情宣传图**　`vibelab/assets/` 下 [01 启程夜港](assets/detail_01.jpg)、[02 巨鲲相望](assets/detail_02.jpg)、[03 八连齐射](assets/detail_03.jpg)、[04 雷暴舰战](assets/detail_04.jpg)、[05 极光护航](assets/detail_05.jpg)、[06 蚀日神鸟](assets/detail_06.jpg)、[07 晨曦恒稳](assets/detail_07.jpg) 已按序写入 `app.detail_images`。共 7 张，采用统一版式，以真实游戏画面配简短中文文案介绍游戏特色。均为 2560 × 1440 JPEG，每张不超过 5 MB。
 - [x] **预告片**　`vibelab/media/Aetherwake-Trailer.mp4` 为 69.5 秒、1920 × 1080 的 H.264 / AAC 成片，72,202,076 字节，MP4 文件头有效，低于 500 MB。配套 [video_cover.jpg](assets/video_cover.jpg) 为 2560 × 1440，低于 5 MB。视频仅供本地上传，公开快照保留封面。
-- [x] 对 `vibelab/assets/` 下全部 13 张图片及预告片核查文件大小、格式和隐私字节模式。图片可解码，PNG 无文本或 EXIF 块，JPEG 无 APP1、APP13 或 COM 段，未检出禁用标记。
+- [x] 对 `vibelab/assets/` 下全部 14 张图片及预告片核查文件大小、格式和隐私字节模式。图片可解码，PNG 无文本或 EXIF 块，JPEG 无 APP1、APP13 或 COM 段，未检出禁用标记。
 - [ ] 在头显启动器和商店预览中复核图标分层、遮罩、透明边缘、封面裁切及详情宣传图顺序。全片回看锁定清音、弹道和断舰时的音画同步，检查左右声道及画面中的个人信息。
 
 ## 03　构建、离线包与自动化校验

@@ -52,6 +52,7 @@ __pycache__/
 /Aetherwake-*.zip
 
 # Vibe Lab local state, source artwork and video exports
+/assets/
 /.vibelab/
 /vibelab/raw_art/
 /vibelab/media/*.mp4

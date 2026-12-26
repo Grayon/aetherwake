@@ -11,7 +11,7 @@
 | **9 张原创 HDR 天空盒与环境贴图** | `app/src/main/assets/sky/*.exr`，包括[极光](app/src/main/assets/sky/aurora.exr)与[日冕](app/src/main/assets/sky/corona.exr)环境光照 |
 | **20 首原创管弦乐章** | `app/src/main/res/raw/music_*.ogg`，两幕各十首，曲序见下表 |
 | **原创玩法音效与飞行声场混音** | [音效设计](docs/SHOWCASE.md)保留了本作原版的锁定、发射及喷水声。其余 37 条来自 ChatGPT Sound 为本作生成的素材。`app/src/main/res/raw/fx_*.ogg` 共 51 份。[flight.awfx](app/src/main/assets/audio/flight.awfx) 收录 50 条运行时音效与环境声，另有 [fx_debris.ogg](app/src/main/res/raw/fx_debris.ogg) 供旧日志重混 |
-| 分层空间启动图标 | [前景](app/src/main/res/drawable/icon_3d_layer_1.png)、[背景](app/src/main/res/drawable/icon_3d_layer_0.png)及对应的距离场遮罩，顺序见 [drawables_3d.xml](app/src/main/res/values/drawables_3d.xml) |
+| 三层空间启动图标 | 以本作画面为参考，使用 ChatGPT 图像生成绘制[云海](app/src/main/res/drawable/icon_3d_layer_0.png)、[巨鲲](app/src/main/res/drawable/icon_3d_layer_1.png)和[翼龙骑手](app/src/main/res/drawable/icon_3d_layer_2.png)。图层及对应的距离场顺序见 [drawables_3d.xml](app/src/main/res/values/drawables_3d.xml) |
 
 ### 配乐曲目 · Original Score
 

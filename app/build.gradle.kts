@@ -12,8 +12,8 @@ android {
         applicationId = "io.aetherwake.sky"
         minSdk = 35
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.3.0"
+        versionCode = 6
+        versionName = "V2.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters.add("arm64-v8a") }
@@ -24,6 +24,9 @@ android {
     }
     buildTypes {
         release {
+            // The only resource PNGs are the launcher layers, masks and flat icons.
+            // AAPT2 crunching strips their Display P3 profiles.
+            isCrunchPngs = false
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
