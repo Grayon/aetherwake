@@ -31,29 +31,28 @@ app:
   tags:
     - vibelab_server_vibe_app_tag_action_shooter
   category: game
-  icon: vibelab/assets/icon.png
-  landscape: vibelab/assets/landscape.png
+  icon: assets/icon.jpg
+  landscape: uri:tos-cn-i-1f2op84boi/7fe0a7d8-331f-4493-bb1f-399829d2b63e.png
   detail_images:
-    - vibelab/assets/detail_01.jpg
-    - vibelab/assets/detail_02.jpg
-    - vibelab/assets/detail_03.jpg
-    - vibelab/assets/detail_04.jpg
-    - vibelab/assets/detail_05.jpg
-    - vibelab/assets/detail_06.jpg
-    - vibelab/assets/detail_07.jpg
+    - uri:tos-cn-i-1f2op84boi/e233b685-9298-4517-85bc-ddc94158024f.jpg
+    - uri:tos-cn-i-1f2op84boi/70e00e4a-cb90-4060-960c-087fd9dfd260.jpg
+    - uri:tos-cn-i-1f2op84boi/74f32f1b-63d6-4f67-82e2-a7846b203c49.jpg
+    - uri:tos-cn-i-1f2op84boi/594ec5a9-0f06-400f-813f-998558cd9261.jpg
+    - uri:tos-cn-i-1f2op84boi/c42488ea-c68e-4e31-9635-aca96544ffde.jpg
+    - uri:tos-cn-i-1f2op84boi/7d67ac17-0341-4f16-8d3d-539ba11d2f3b.jpg
+    - uri:tos-cn-i-1f2op84boi/ba36ac14-a050-47f0-a4dd-d0bf2c6c641e.jpg
   videos:
-    - file: vibelab/media/Aetherwake-Trailer.mp4
-      cover: vibelab/assets/video_cover.jpg
+    - file: assets/demo.mp4
+      cover: uri:tos-cn-i-1f2op84boi/76f67851-7f70-463c-93c5-3a8e3ecb1ece.jpg
 
 version:
-  name: "2.3.0"
+  name: "V2.3.1"
   notes: |-
-    《逐鲸》2.3.0 · 全新第 8 章「北溟」、眼追实时注视反馈与战斗体验升级
+    《逐鲸》V2.3.1
 
-    • 全视野导弹锁定与自动齐射护航：拓宽 VR 空间导弹锁定视野并提升拦截弹速；开启「自动齐射」时自动捕获并紧急拦截逼近弹体，跨章节与手势静置全程稳定不卡壳。
-    • 原创第 8 章「北溟」与无打断航程：移除中段片尾字幕与中段评分弹层，重做第 8 章为极地冰哨、双舷猎舰、极光鲸群护航与四旋锁「北溟天闸」Boss 战，无缝俯冲衔接「镜海」。
-    • 低头控制栏实时眼追光标与圆角胶囊 UI：主菜单支持一键「继续航程」，菜单与生灵图鉴升级为圆角胶囊与描金空间玻璃卡片；低头控制栏上移至眼追舒适区，实时显示发光视线落点与亮金注视高亮，膝上轻捏即可直点。
-    • 全 18 章巨物平滑现身：巨鲲、舰队与遗迹全程远景滑入与雾化过渡，观感连贯自然。
+    • 换上全新立体图标，骑着翼龙与巨鲲迎面相遇。
+    • 从夜港起飞到穿越雷雨，振翅声、风声和远处的鲸歌更有层次。
+    • 空战中，导弹命中和敌机爆炸的声音更清晰，连续击破更带劲。
   review_notes: |-
     单人离线游戏。安装后可断网首次启动，无需账号、登录或额外下载。支持坐姿或站姿游玩，切换姿态时参考眼高会自动平滑对齐。首次启动会非阻塞申请眼动追踪与手势追踪权限；授权后支持原生眼动瞄准 + 任一手轻捏扫锁、松手齐射，拒绝权限或无眼动设备时自动降级为头显瞄准/画面拖拽，同时完整支持双手柄。
 
