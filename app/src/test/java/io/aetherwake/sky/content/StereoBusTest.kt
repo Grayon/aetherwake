@@ -5,6 +5,24 @@ import org.junit.Test
 import kotlin.math.*
 
 class StereoBusTest {
+    @Test fun crossingSurfacePreservesDirectionAndSoftensOnlyHighFrequencies() {
+        val filter=WaterFilter()
+        val signal=FloatArray(960){i->if(i%2==0).4f else if(i%4==1).3f else -.3f}
+        val block=signal.copyOf()
+        filter.process(block,0f)
+        assertArrayEquals(signal,block,0f)
+        filter.process(block,1f)
+        assertEquals(.30f,block[1],.001f)
+        assertEquals(.40f,block[958],.0001f)
+        assertTrue(abs(block[959]) in .06f.. .08f)
+        signal.copyInto(block)
+        filter.process(block,0f)
+        assertEquals(.30f,abs(block[959]),.0001f)
+        block.fill(0f)
+        filter.process(block,1f)
+        assertTrue(block.all { it==0f })
+    }
+
     @Test fun transparentAtNormalLevelWithFixedThreeMillisecondDelay() {
         val x=FloatArray(4800) { .26f*sin(it*.231f) }
         val out=x.copyOf()

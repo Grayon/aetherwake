@@ -24,6 +24,7 @@ internal class FlightEffects(context:Context,private val score:FlightScore) {
     private val signal=Object()
     @Volatile private var paused=true
     @Volatile private var closed=false
+    @Volatile var immersion=0f
     private val capture=AudioPrint.open(app)
     private val sfxCapture=withRollback({ capture?.close() }) {
         AudioPrint.open(app,CaptureFlags.SFX_FILE,CaptureFlags.SFX_OUTPUT)
@@ -126,6 +127,7 @@ internal class FlightEffects(context:Context,private val score:FlightScore) {
 
     private fun write(track:AudioTrack,mixer:FxMixer,minimumFrames:Int) {
         val block=FloatArray(2*480)
+        val water=WaterFilter()
         // Fast mixer may not be available on a virtual device. Keep at
         // least two 10 ms writes queued and a larger reserve for slow sinks.
         val fast=track.performanceMode==AudioTrack.PERFORMANCE_MODE_LOW_LATENCY
@@ -154,6 +156,7 @@ internal class FlightEffects(context:Context,private val score:FlightScore) {
             val ns=elapsedRealtimeNanos()
             queue.drain(mixer)
             mixer.sum(block,480)
+            water.process(block,immersion)
             sfxCapture?.offer(ns,block)
             score.render(block,480,ns)
             master.process(block,480)

@@ -3,6 +3,7 @@ package io.aetherwake.sky.content
 import org.junit.Assert.*
 import org.junit.Test
 import kotlin.math.log2
+import kotlin.math.log10
 
 class LockMusicTest {
     private val music = LockMusic()
@@ -83,6 +84,18 @@ class LockMusicTest {
         assertEquals(listOf(72,75,77),pitches(1474f))
         assertEquals(listOf(69,74,77),pitches(1952f))
         assertEquals(listOf(71,76,79),pitches(1981f))
+    }
+
+    @Test fun onlyEnemyHitsAndRupturesReceiveTheTwoDecibelLift() {
+        fun checkGain(note:LockMusic.Note, previous:Float) {
+            assertEquals(2f,20f*log10(note.level/previous),.00001f)
+        }
+        repeat(4) { checkGain(music.hit(),.24f) }
+        checkGain(music.rupture(100f),.69f)
+        repeat(4) { checkGain(music.rupture(100.2f+.2f*it),.40f) }
+        assertEquals(.36f,music.lock(100f,1).level,0f)
+        assertEquals(.48f,music.lock(100f,8).level,0f)
+        assertEquals(.382f,music.release(100f,8).level,.000001f)
     }
 
     @Test fun shortBreaksShareOneLongTailAndResetRestoresAttack() {

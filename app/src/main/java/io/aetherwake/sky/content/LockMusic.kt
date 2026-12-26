@@ -85,9 +85,12 @@ internal class LockMusic {
         )
         fun starts() = FloatArray(cues.size) { cues[it].start }
         private fun phrase(time:Float) = (cues.lastOrNull { it.start<=time } ?: cues.first()).phrase(time)
-        private val impacts = floatArrayOf(1.08f,.97f,1.13f,1.02f).map { Note(Sound.FLECK,.19f,it,1) }
-        private val burst = Note(Sound.BURST,.69f,.96f,2)
-        private val sparks = floatArrayOf(.98f,1.13f,1.07f,1.21f).map { Note(Sound.EMBER,.40f,it,1) }
+        // +2 dB on enemy feedback only. Preserve the Sound edit's relative
+        // levels and leave launch, incoming fire and scripted blasts unchanged.
+        private val impactGain = 10.0.pow(2.0/20.0).toFloat()
+        private val impacts = floatArrayOf(1.08f,.97f,1.13f,1.02f).map { Note(Sound.FLECK,.24f*impactGain,it,1) }
+        private val burst = Note(Sound.BURST,.69f*impactGain,.96f,2)
+        private val sparks = floatArrayOf(.98f,1.13f,1.07f,1.21f).map { Note(Sound.EMBER,.40f*impactGain,it,1) }
     }
 
     // Keep a contiguous run in one key, even when it straddles a modulation.

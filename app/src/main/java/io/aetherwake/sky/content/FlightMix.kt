@@ -2,6 +2,7 @@ package io.aetherwake.sky.content
 
 import io.aetherwake.sky.GameKind
 import io.aetherwake.sky.GameObject
+import io.aetherwake.sky.GamePhase
 import kotlin.math.*
 
 /** Small control-rate envelopes. All times are seconds on the flight clock. */
@@ -31,6 +32,7 @@ internal class FlightMix {
     private var crackTime=-1f
     private var depth=0f
     private var hold=0f
+    private var callHold=0f
     private var source=-1
     private var closest=0f
     private var approach=0f
@@ -38,7 +40,7 @@ internal class FlightMix {
     private var torpedo=false
 
     fun reset() {
-        dip=0f;depth=0f;hold=0f;wind=0f;rain=0f;bubbles=0f
+        dip=0f;depth=0f;hold=0f;callHold=0f;wind=0f;rain=0f;bubbles=0f
         hitTime=-1f;crackTime=-1f
         motorLeft=0f;motorRight=0f;motorRate=1f
         beginPass()
@@ -59,6 +61,14 @@ internal class FlightMix {
     fun accent(amount:Float) {
         depth=max(amount,depth)
         hold=max(hold,if(amount>.27f).18f else .10f)
+    }
+    // The long voice never prolongs the much deeper cut from a hull impact.
+    fun whaleCall() { callHold=2.18f }
+
+    fun pier(time:Float,phase:GamePhase):Float = when(phase) {
+        GamePhase.TITLE -> .215f
+        GamePhase.DAWN -> .29f*((26.5f-time)/3f).coerceIn(0f,1f)
+        else -> 0f
     }
     fun beginPass() {
         source=-1;closest=Float.POSITIVE_INFINITY
@@ -87,8 +97,9 @@ internal class FlightMix {
     fun step(elapsed:Float,speed:Float,dive:Float,storm:Float,sea:Float,menu:Boolean) {
         // A delayed render frame must not turn an entire ramp into one step.
         val dt=elapsed.coerceIn(0f,.040f)
-        val target=if(hold>0f)depth else 0f
+        val target=max(if(hold>0f)depth else 0f,if(callHold>0f).17f else 0f)
         dip=smooth(dip,target,dt,if(target>dip).054f else .169f).coerceIn(dip-.060f,dip+.075f)
+        callHold=max(0f,callHold-dt)
         hold=max(0f,hold-dt)
         if(hold==0f)depth=0f
         val moving=if(menu)0f else (speed/7f).coerceIn(0f,1f)

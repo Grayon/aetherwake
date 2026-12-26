@@ -3,6 +3,33 @@ package io.aetherwake.sky.content
 import kotlin.math.abs
 import kotlin.math.max
 
+/** One pole per ear at 1.25 kHz with a dry path for the lock transient.
+ * Interpolate over one writer block. Music enters downstream of the water. */
+internal class WaterFilter {
+    private var left=0f
+    private var right=0f
+    private var wet=0f
+
+    fun process(x:FloatArray,immersion:Float) {
+        val target=.82f*immersion.coerceIn(0f,1f)
+        if(wet==0f && target==0f)return
+        val step=(target-wet)/(x.size/2)
+        var i=0
+        while(i<x.size) {
+            val l=x[i]
+            val r=x[i+1]
+            left+=.151f*(l-left)
+            right+=.151f*(r-right)
+            wet+=step
+            x[i]=l+wet*(left-l)
+            x[i+1]=r+wet*(right-r)
+            i+=2
+        }
+        wet=target
+        if(wet==0f){left=0f;right=0f}
+    }
+}
+
 /**
  * Last stage before the 48 kHz output. The two ears receive the same gain.
  * Look ahead 3 ms, keeping the strongest peak across another 12 ms of

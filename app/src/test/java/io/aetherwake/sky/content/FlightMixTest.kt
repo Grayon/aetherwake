@@ -1,6 +1,7 @@
 package io.aetherwake.sky.content
 
 import io.aetherwake.sky.GameKind
+import io.aetherwake.sky.GamePhase
 import io.aetherwake.sky.GameObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -9,6 +10,32 @@ class FlightMixTest {
     private val controls=FlightMix()
     private fun step(dt:Float,sea:Float=0f,menu:Boolean=false) {
         controls.step(dt,26f,1f,1f,sea,menu)
+    }
+
+    @Test fun harbourRecedesAtTakeoffAndNeverReturnsOnTheDebrief() {
+        assertTrue(controls.pier(0f,GamePhase.TITLE)>0f)
+        val deck=controls.pier(0f,GamePhase.DAWN)
+        assertEquals(deck,controls.pier(23.5f,GamePhase.DAWN),0f)
+        assertEquals(deck/2,controls.pier(25f,GamePhase.DAWN),.0001f)
+        assertEquals(0f,controls.pier(26.5f,GamePhase.DAWN),0f)
+        assertEquals(0f,controls.pier(0f,GamePhase.LOST),0f)
+    }
+
+    @Test fun whaleAndHullShareHeadroomWithoutExtendingTheBlastDip() {
+        controls.whaleCall()
+        repeat(30){step(1f/60)}
+        assertEquals(.17f,controls.dip,.001f)
+        controls.accent(.32f)
+        repeat(10){step(1f/60)}
+        assertTrue(controls.dip in .29f.. .32f)
+        repeat(60){step(1f/60)}
+        assertEquals(.17f,controls.dip,.001f)
+        repeat(120){step(1f/60)}
+        assertEquals(0f,controls.dip,0f)
+        controls.whaleCall()
+        controls.reset()
+        step(1f/60)
+        assertEquals(0f,controls.dip,0f)
     }
 
     @Test fun noWindInPortAndTheSurfaceTransitionIsContinuous() {

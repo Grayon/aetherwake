@@ -19,7 +19,33 @@ internal enum class FlightFx(val resource:Int) {
     CHIME(R.raw.fx_chime), LOCK(R.raw.fx_lock), MOTOR(R.raw.fx_motor),
     SALVO2(R.raw.fx_salvo2), SALVO3(R.raw.fx_salvo3), SALVO4(R.raw.fx_salvo4),
     SALVO5(R.raw.fx_salvo5), SALVO6(R.raw.fx_salvo6), SALVO7(R.raw.fx_salvo7),
-    SALVO(R.raw.fx_salvo)
+    SALVO(R.raw.fx_salvo),
+    FLECK_ALT(R.raw.fx_fleck_alt),
+    BURST_ALT(R.raw.fx_burst_alt), EMBER_ALT(R.raw.fx_ember_alt),
+    WING_ALT(R.raw.fx_wing_alt), WING_LIFT(R.raw.fx_wing_lift), CALF(R.raw.fx_calf),
+    HARBOUR(R.raw.fx_harbour), NUZZLE(R.raw.fx_nuzzle), SADDLE(R.raw.fx_saddle),
+    TAKEOFF(R.raw.fx_takeoff)
+}
+
+/** Each family advances only on its own audible events. A new flight starts on
+ * the same takes regardless of frame rate or time spent on the title screen. */
+internal class FlightTakes {
+    private val counts=IntArray(FlightFx.entries.size)
+    private val wings=arrayOf(FlightFx.WING, FlightFx.WING_ALT, FlightFx.WING_LIFT,
+        FlightFx.WING_ALT, FlightFx.WING, FlightFx.WING_LIFT)
+
+    fun reset() = counts.fill(0)
+    fun next(base:FlightFx):FlightFx {
+        val i=counts[base.ordinal]++
+        if(base==FlightFx.WING)return wings[i % wings.size]
+        if(i%2==0)return base
+        return when(base) {
+            FlightFx.FLECK -> FlightFx.FLECK_ALT
+            FlightFx.BURST -> FlightFx.BURST_ALT
+            FlightFx.EMBER -> FlightFx.EMBER_ALT
+            else -> base
+        }
+    }
 }
 
 /** Two streaming voices share a time line with the flight. A new section is
@@ -40,6 +66,7 @@ internal class FlightAudio private constructor(
     private val salvos=arrayOf(FlightFx.SALVO2,FlightFx.SALVO3,FlightFx.SALVO4,
         FlightFx.SALVO5,FlightFx.SALVO6,FlightFx.SALVO7,FlightFx.SALVO)
     private val locks=LockMusic()
+    private val takes=FlightTakes()
     private val foley=CreatureFoley()
     private val starts=LockMusic.starts()
     private val tracks=intArrayOf(R.raw.music_port,R.raw.music_sky,R.raw.music_storm,
@@ -54,12 +81,13 @@ internal class FlightAudio private constructor(
     private var muted=false
     private var frozen=false
     private val mix=FlightMix()
+    private var harbour=0
     private var wind=0
     private var rain=0
     private var bubbles=0
     private var motor=0
     private var lastArc=-10f
-    private var mixFrame=0
+    private var shotFrame=0
     private var controlTime=1f
     private var elapsedPoints=0f
     private var last=-1f
@@ -131,18 +159,24 @@ internal class FlightAudio private constructor(
             LockMusic.Sound.PRISM->FlightFx.PRISM
             LockMusic.Sound.FULL->FlightFx.LOCK
             LockMusic.Sound.FAN->FlightFx.FAN
-            LockMusic.Sound.FLECK->FlightFx.FLECK
-            LockMusic.Sound.BURST->FlightFx.BURST
-            LockMusic.Sound.EMBER->FlightFx.EMBER
+            LockMusic.Sound.FLECK->takes.next(FlightFx.FLECK)
+            LockMusic.Sound.BURST->takes.next(FlightFx.BURST)
+            LockMusic.Sound.EMBER->takes.next(FlightFx.EMBER)
         }
-        if(source==null)play(sample,note.level,side,note.rate,note.priority)
+        // The scripted hull boom already carries the full low-frequency blast.
+        // Keep both halves audible as quieter, independently positioned fractures.
+        val level=when(source?.kind) {
+            GameKind.BOW,GameKind.STERN -> note.level*.32f
+            else -> note.level
+        }
+        if(source==null)play(sample,level,side,note.rate,note.priority)
         else {
             val life=when(note.sound) {
                 LockMusic.Sound.BURST->2.24f
                 LockMusic.Sound.EMBER->.50f
                 else->.152f
             }
-            point(sample,note.level,source.x,source.y,source.z,life,note.rate,note.priority)
+            point(sample,level,source.x,source.y,source.z,life,note.rate,note.priority)
         }
     }
     private fun play(sample:FlightFx,level:Float,pan:Float=0f,rate:Float=1f,priority:Int=2) {
@@ -159,7 +193,7 @@ internal class FlightAudio private constructor(
         when(cue) {
             GameCue.SHOT->{
                 val mount=g.dragon
-                point(FlightFx.SHOT,.44f,mount.x+side,mount.y,mount.z,.692f,.96f+.01f*(mixFrame%9),3)
+                point(FlightFx.SHOT,.44f,mount.x+side,mount.y,mount.z,.692f,.96f+.01f*shotFrame,3)
             }
             GameCue.VOLLEY->{
                 val count=g.lockCount.coerceIn(2,8)
@@ -187,10 +221,12 @@ internal class FlightAudio private constructor(
                 val answer=cue==GameCue.ANSWER
                 val rate=foley.voice(g.time,answer)
                 if(rate>0f) {
+                    mix.whaleCall()
                     val whale=adult(g)
-                    if(whale!=null && !answer)
+                    if(answer)play(FlightFx.CALF,.55f,side,rate,priority=3)
+                    else if(whale!=null)
                         point(FlightFx.WHALE,.74f,whale.x,whale.y,whale.z,4.84f,rate,3,whale)
-                    else play(FlightFx.WHALE,if(answer).519f else .63f,if(answer)side else -.22f,rate,priority=3)
+                    else play(FlightFx.WHALE,.63f,-.22f,rate,priority=3)
                 }
                 if(answer)play(FlightFx.ECHO,.38f,side,priority=3)
             }
@@ -204,6 +240,7 @@ internal class FlightAudio private constructor(
         trace?.finishTake()
         scoreEngine.restart()
         locks.reset()
+        takes.reset()
         foley.reset()
         newSortie=true;lastArc=-10f;lastThunder=-30f;lastCannon=-1f;fired=-1
         resetEffects()
@@ -226,10 +263,15 @@ internal class FlightAudio private constructor(
         val t=g.time
         if(newSortie){last=t-.002f;newSortie=false}
         fun at(moment:Float)=last<moment && t>=moment
+        // RiderMotion: inspect the buckle, turn to the mount, tighten the reins.
+        if(at(1.28f))play(FlightFx.SADDLE,.37f,-.12f)
+        if(at(8.06f))play(FlightFx.NUZZLE,.48f,.24f)
+        if(at(22.85f))play(FlightFx.SADDLE,.42f,.25f,.89f)
+        if(at(23.50f))play(FlightFx.TAKEOFF,.60f,priority=3)
         if(flap) {
             // Dampen the membrane's airy transient as we cross the surface.
             val water=window(t,1198f,1202f,1546f,1552f)
-            play(FlightFx.WING,(.26f+.23f*g.flap)*(1f-.57f*water),
+            play(takes.next(FlightFx.WING),(.26f+.23f*g.flap)*(1f-.57f*water),
                 .32f*g.turnIntent*(1f-.4f*water),
                 foley.beat(t,g.flap,g.dive,g.turnIntent)*(1f-.22f*water))
         }
@@ -297,7 +339,7 @@ internal class FlightAudio private constructor(
         if(motor!=0)trace?.motor(motor,0f,0f,1f)
         for(p in points){p.id=0;p.anchor=null}
         elapsedPoints=0f
-        wind=0;rain=0;bubbles=0;motor=0
+        harbour=0;wind=0;rain=0;bubbles=0;motor=0
         controlTime=1f
     }
     private fun atmosphere(id:Int,sample:FlightFx,gain:Float):Int {
@@ -343,10 +385,12 @@ internal class FlightAudio private constructor(
         }
         if(pool.tick())clearVoiceIds()
         if(frozen)return
-        mixFrame++
+        // Original single-shot pitch cycle. All volley rails stay at native speed.
+        shotFrame=(shotFrame+1)%9
         mix.beginPass()
         if(!g.menu)scenery(g,flap)
         val sea=if(g.menu)0f else window(g.time,1198f,1202f,1546f,1552f)
+        pool.immersion=sea
         mix.step(dt,g.speed,g.dive,g.storm,sea,g.menu)
         elapsedPoints+=dt
         controlTime+=dt
@@ -356,7 +400,13 @@ internal class FlightAudio private constructor(
         elapsedPoints=0f
         val gain=score(g)
         if(!muted) {
-            trace?.level(g,gain,mix.wind,mix.rain,mix.bubbles)
+            val pier=mix.pier(g.time,g.phase)
+            trace?.level(g,gain,mix.wind,mix.rain,mix.bubbles,pier)
+            if(pier>0f)harbour=atmosphere(harbour,FlightFx.HARBOUR,pier)
+            else if(harbour!=0) {
+                pool.stop(harbour)
+                harbour=0
+            }
             wind=atmosphere(wind,FlightFx.WIND,mix.wind)
             rain=atmosphere(rain,FlightFx.RAIN,mix.rain)
             bubbles=atmosphere(bubbles,FlightFx.BUBBLES,mix.bubbles)

@@ -41,14 +41,14 @@ internal class MixLog(private val output:BufferedWriter,private val clock:()->Lo
     fun motor(id:Int,left:Float,right:Float,rate:Float) {
         write("V ${clock()} $id $left $right $rate")
     }
-    fun level(g:Game,gain:Float,wind:Float,rain:Float,sea:Float) {
+    fun level(g:Game,gain:Float,wind:Float,rain:Float,sea:Float,pier:Float=0f) {
         val time=if(g.phase==GamePhase.TITLE)-1f else g.time
         val now=clock()
         if(!g.menu && ended) {
             write("B $now $time",true)
             ended=false
         }
-        write("M $now $time $gain $wind $rain $sea")
+        write("M $now $time $gain $wind $rain $sea $pier")
         lastNs=now
         lastTime=time
         if(g.menu)finishTake()
@@ -62,7 +62,7 @@ internal class MixLog(private val output:BufferedWriter,private val clock:()->Lo
         if(pauseAt!=null && pauseAt>lastTime) {
             lastNs=clock()
             lastTime=pauseAt
-            write("M $lastNs $lastTime 0 0 0 0")
+            write("M $lastNs $lastTime 0 0 0 0 0")
         }
         write("E $lastNs $lastTime",true)
         ended=true

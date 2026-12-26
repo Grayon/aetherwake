@@ -103,17 +103,16 @@ class AudioBudgetTest {
     // across replays so one descheduling event cannot fail an otherwise fast run.
     private fun late(ns: Long) = ns / 1000 > 10_000
 
-    private fun measure(c: Case, golden: String) {
+    private fun measure(c: Case): String {
         val first = trial(c)
         val second = trial(c)
-        assertEquals(c.label, golden, first.sha)
         assertEquals(c.label, first.sha, second.sha)
         val times = second.ns
         val misses = times.count(::late)
         val repeated = times.indices.filter { late(times[it]) && late(first.ns[it]) }
         val confirmed = if (repeated.isEmpty()) 0 else {
             val retry = trial(c)
-            assertEquals(c.label, golden, retry.sha)
+            assertEquals(c.label, first.sha, retry.sha)
             repeated.count { late(retry.ns[it]) }
         }
 
@@ -124,6 +123,7 @@ class AudioBudgetTest {
             "confirmedLate=$confirmed sha256=${second.sha}")
         assertEquals("${c.label} repeatable 10 ms deadline misses", 0, confirmed)
         assertTrue("${c.label} p99 exceeds 10 ms", !late(percentile(990)))
+        return first.sha
     }
 
     @Test fun deterministicCombatBus() {
@@ -137,13 +137,14 @@ class AudioBudgetTest {
         )
         // SHA-256 over little-endian raw float PCM after the linked limiter.
         val golden = mapOf(
-            "dry18" to "f19dbc44c6492cf9c536f211f12a9dbdcf02e61eb024fc60960df9ec1b77cefc",
-            "fixed18" to "05e46eb6c7aff08de55b4d7aaaee1ec0ed496b600213484fb1e130fc0dd7604e",
-            "turn18" to "8ea0908abf6beeb1b80cacddc159ddc349671b1624a97dbe08bfb70d106ef132",
-            "drift18" to "96d2d690593faffa7b36d5c72bc697bc3f2ce0f4a90f061c949883bb6383b770",
-            "two24" to "3fd957e60a4d5ea2538ee0228dd3544eb97eaa7aaf089146ca5b10ebc2c770c6",
+            "dry18" to "89448eba242bdce48d87fe6a8f0fe25b3e341fcd98d26b1bd0deab76d28977ee",
+            "fixed18" to "58be9fbf5e569474ebacc480f08607f1c8fd3982275edb71d9df78ac2bc45898",
+            "turn18" to "ae8b2a15c1119caa58af298fb2c7aedb9e620a41279bd653886831b259a709d0",
+            "drift18" to "4ea5ecaeca821ce11aa24f5f0dddce0443fd7a465e15cc90c6afbd293649b306",
+            "two24" to "1b9fbe42e1e5a2c8f0753c7e3e6301defda38af983cb0d69b9a00acb2f6e1489",
             "music2" to "5332776477f46ca67eb78d49e84d4388ed34d3e5555da2e1d24fcf3f795dd203"
         )
-        for (c in cases) measure(c, golden.getValue(c.label))
+        // Compare the whole set so a bank edit reports every affected render at once.
+        assertEquals(golden, cases.associate { it.label to measure(it) })
     }
 }
